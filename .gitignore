@@ -1,0 +1,20 @@
+# ===== Pan runtime =====
+# nginx / php-fpm 临时目录与日志
+temp/
+logs/
+
+# 本地存储目录（保留目录、忽略内容）
+file/*
+uploads/*
+!file/.gitkeep
+!uploads/.gitkeep
+
+# 安装产物
+*.log
+
+# 原始源码包（代码已进 git，zip 不再需要）
+pan-main.zip
+
+# 操作系统
+.DS_Store
+Thumbs.db

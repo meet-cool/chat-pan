@@ -1,0 +1,68 @@
+/* 全站拖拽上传悬浮球样式 (dragupload.js 配套) */
+.pdu-ball{position:fixed;right:22px;bottom:22px;width:56px;height:56px;z-index:99998;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .18s ease;}
+.pdu-ball:hover{transform:scale(1.08);}
+.pdu-ball:active{transform:scale(.96);}
+.pdu-ball .pdu-ring{position:absolute;top:0;left:0;width:56px;height:56px;}
+.pdu-ringfg{transition:stroke-dashoffset .3s linear;}
+.pdu-ball .pdu-core{position:absolute;top:6px;left:6px;width:44px;height:44px;border-radius:50%;background:#337ab7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 3px 10px rgba(0,0,0,.3);transition:background .3s;}
+.pdu-ball:hover .pdu-core{background:#286090;}
+.pdu-ball.pdu-active .pdu-core{background:#5cb85c;animation:pdu-pulse 1.2s infinite;}
+.pdu-ball.pdu-failed .pdu-core{background:#d9534f;animation:none;}
+.pdu-ball.pdu-done .pdu-core{background:#5cb85c;animation:none;}
+@keyframes pdu-pulse{0%,100%{box-shadow:0 0 0 0 rgba(92,184,92,.5);}50%{box-shadow:0 0 0 8px rgba(92,184,92,0);}}
+.pdu-ball .pdu-pct{position:absolute;top:6px;left:6px;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:bold;text-shadow:0 1px 2px rgba(0,0,0,.4);}
+.pdu-ball .pdu-badge{position:absolute;top:-4px;right:-4px;background:#d9534f;color:#fff;font-size:11px;line-height:18px;min-width:18px;height:18px;border-radius:9px;text-align:center;padding:0 3px;display:none;}
+
+.pdu-panel{position:fixed;right:22px;bottom:88px;width:360px;max-width:calc(100vw - 30px);background:#fff;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:99999;display:none;flex-direction:column;overflow:hidden;font-size:13px;text-align:left;}
+.pdu-panel.pdu-open{display:flex;animation:pdu-slide-up .18s ease;}
+@keyframes pdu-slide-up{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.pdu-panel-head{padding:10px 14px;background:#337ab7;color:#fff;display:flex;align-items:center;justify-content:space-between;}
+.pdu-panel-head b{font-size:14px;}
+.pdu-panel-head .pdu-global{font-size:12px;}
+.pdu-panel-head .pdu-close{cursor:pointer;opacity:.85;font-size:16px;padding:0 4px;}
+.pdu-panel-head .pdu-close:hover{opacity:1;}
+.pdu-panel-sub{padding:7px 14px;background:#f5f9fd;color:#667;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eee;flex-wrap:wrap;}
+.pdu-panel-sub label{margin:0;font-weight:normal;cursor:pointer;white-space:nowrap;}
+.pdu-folder-wrap{display:flex;align-items:center;gap:5px;white-space:nowrap;}
+.pdu-folder-wrap .fa{color:#f0ad4e;}
+select.pdu-select{max-width:150px;height:26px;padding:1px 4px;font-size:12px;color:#333;background:#fff;border:1px solid #ccc;border-radius:3px;vertical-align:middle;}
+input.pdu-input{max-width:130px;height:26px;padding:1px 6px;font-size:12px;color:#333;background:#fff;border:1px solid #ccc;border-radius:3px;vertical-align:middle;}
+input.pdu-input:focus,select.pdu-select:focus{border-color:#90a4d8;outline:none;}
+.pdu-panel-list{max-height:300px;overflow-y:auto;background:#fff;}
+.pdu-item{padding:9px 14px;border-bottom:1px solid #f2f2f2;}
+.pdu-item-row1{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;}
+.pdu-item-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#333;}
+.pdu-item-size{color:#999;white-space:nowrap;}
+.pdu-bar{height:6px;background:#eee;border-radius:3px;overflow:hidden;margin-bottom:4px;}
+.pdu-bar>i{display:block;height:100%;width:0;background:#5cb85c;border-radius:3px;transition:width .2s;}
+.pdu-item.pdu-st-hash .pdu-bar>i{background:#f0ad4e;}
+.pdu-item.pdu-st-fail .pdu-bar>i{background:#d9534f;}
+.pdu-item-status{color:#888;font-size:12px;display:flex;justify-content:space-between;gap:8px;}
+.pdu-item-status .pdu-ok{color:#5cb85c;}
+.pdu-item-status .pdu-err{color:#d9534f;word-break:break-all;}
+.pdu-item-status a{color:#337ab7;margin-left:4px;}
+.pdu-panel-foot{padding:9px 14px;border-top:1px solid #eee;display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fafafa;flex-wrap:wrap;}
+.pdu-foot-links{font-size:12px;color:#bbb;white-space:nowrap;}
+.pdu-btn-mini{border:1px solid #337ab7;color:#337ab7;background:#fff;border-radius:3px;padding:3px 10px;cursor:pointer;font-size:12px;}
+.pdu-btn-mini:hover{background:#337ab7;color:#fff;}
+.pdu-clear{color:#999;cursor:pointer;font-size:12px;}
+.pdu-clear:hover{color:#d9534f;}
+.pdu-empty{padding:26px 0;text-align:center;color:#bbb;}
+.pdu-summary{color:#888;font-size:12px;}
+
+/* 上传历史（localStorage 持久化） */
+.pdu-hist-head,.pdu-queue-head{padding:6px 14px;background:#f7f9fb;color:#98a4ae;font-size:12px;border-bottom:1px solid #f0f2f4;}
+.pdu-queue-head{background:#f2f8f2;color:#7ca87c;}
+.pdu-item.pdu-hist{padding:7px 14px;opacity:.88;}
+.pdu-item.pdu-hist .pdu-bar{display:none;}
+.pdu-item.pdu-hist .pdu-item-status{margin-top:2px;}
+.pdu-hist-ico{color:#c3ccd4;margin-right:2px;}
+.pdu-hist-folder{color:#b3a369;margin-left:6px;font-size:11px;}
+.pdu-hist-fail .pdu-item-name{text-decoration:line-through;color:#aaa;}
+
+.pdu-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99997;background:rgba(51,122,183,.15);border:3px dashed #337ab7;display:none;align-items:center;justify-content:center;pointer-events:none;}
+.pdu-overlay span{background:#337ab7;color:#fff;font-size:22px;padding:14px 34px;border-radius:40px;box-shadow:0 4px 16px rgba(0,0,0,.3);}
+
+.pdu-toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:100000;background:rgba(0,0,0,.78);color:#fff;padding:9px 20px;border-radius:4px;font-size:13px;display:none;max-width:80vw;}
+.pdu-toast .pdu-err{color:#ffb3b0;}
+.pdu-file-hid{display:none;}
