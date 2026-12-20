@@ -11,11 +11,11 @@
   <link href="../assets/cdn/css/bootstrap-3.4.1.css" rel="stylesheet"/>
   <link href="../assets/cdn/css/font-awesome-4.7.0.css" rel="stylesheet"/>
   <link href="../assets/css/bootstrap-table.css?v=1" rel="stylesheet"/>
-  <script src="assets/cdn/js/jquery-2.1.4.js"></script>
-  <script src="assets/cdn/js/bootstrap-3.4.1-js.js"></script>
+  <script src="../assets/cdn/js/jquery-2.1.4.js"></script>
+  <script src="../assets/cdn/js/bootstrap-3.4.1-js.js"></script>
   <!--[if lt IE 9]>
-    <script src="assets/cdn/js/html5shiv-3.7.3.js"></script>
-    <script src="assets/cdn/js/respond-1.4.2.js"></script>
+    <script src="../assets/cdn/js/html5shiv-3.7.3.js"></script>
+    <script src="../assets/cdn/js/respond-1.4.2.js"></script>
   <![endif]-->
 </head>
 <body>
