@@ -8,17 +8,21 @@
 - MySQL 5.7+ / MariaDB 10.3+
 - nginx 1.18+，php-fpm
 
-## 2. 上传代码
+## 2. 代码部署（GitHub Actions FTP 自动推送）
 
+代码由 `chat-pan` 仓库的 `.github/workflows/deploy-ftp.yml` 在 push `main` 时自动推送到服务器 `/private/pan/`，无需手工 tar。
+
+前置条件（一次性配置）：
+1. 在 GitHub 仓库 `meet-cool/chat-pan` → Settings → Secrets and variables → Actions，添加 4 个 secret（与 thinkPHP 的 tp-chat 同套）：
+   `FTP_HOST` / `FTP_USERNAME` / `FTP_PASSWORD` / `FTP_PORT`
+2. 服务器 `/private/pan/` 目录存在且属主为 FTP 用户可写：
 ```bash
-mkdir -p /var/www/pan-main
-tar -xzf chat-pan.tar.gz -C /var/www/pan-main   # 或 git clone 后拷贝
-chmod -R 755 /var/www/pan-main
-chmod 775 /var/www/pan-main/file /var/www/pan-main/temp /var/www/pan-main/uploads
-chown -R www-data:www-data /var/www/pan-main
+mkdir -p /private/pan
+chown -R www-data:www-data /private/pan
+chmod 755 /private/pan
 ```
 
-> 本地存储模式下，物理文件落在 `file/` 目录（StorHelper local），必须可写。
+> 工作流 exclude 了 `config.php`、`install.lock`、`file/**`、`uploads/**`、`temp/**`、`logs/**`，因此这些「服务器本地/运行时」文件不会被覆盖，首次需服务器侧自建。
 
 ## 3. 数据库
 
@@ -31,7 +35,7 @@ GRANT ALL PRIVILEGES ON pan.* TO 'pan'@'localhost';
 导入建表脚本：
 
 ```bash
-mysql -upan -p pan < /var/www/pan-main/install/install.sql
+mysql -upan -p pan < /private/pan/install/install.sql
 ```
 
 ## 4. 配置 config.php
@@ -48,10 +52,12 @@ $dbconfig=array(
 );
 ```
 
+> `config.php` 在 FTP 工作流 exclude 列表中，**不会被自动覆盖**。首次部署在服务器 `/private/pan/config.php` 手工创建（内容如上），之后代码推送永远保留服务器侧配置。
+
 ## 5. nginx 配置
 
 ```bash
-cp /var/www/pan-main/deploy/nginx-pan.conf /etc/nginx/conf.d/pan.conf
+cp /private/pan/deploy/nginx-pan.conf /etc/nginx/conf.d/pan.conf
 vim /etc/nginx/conf.d/pan.conf   # 改 server_name / root / 上传大小
 nginx -t && nginx -s reload
 ```
@@ -72,7 +78,7 @@ max_file_uploads  = 10
 
 ## 7. 安装与初始化
 
-- 访问 `http://pan.example.com/install/`（若 install.lock 已存在会自动跳过；本仓已带 install.lock，直接可用 DB 建表结果）。
+- 访问 `http://pan.example.com/install/`（install.lock 在 FTP exclude 列表，服务器侧生成；已安装则自动跳过。DB 表已由第 3 节 `install.sql` 建好，此步可选）
 - 进入 `http://pan.example.com/admin/` → 系统设置 → 上传API设置：
   1. 「上传API开关」= 开启
   2. 点「生成/换」生成 Token → 「复制」
@@ -97,7 +103,6 @@ curl -H "X-Pan-Token: <TOKEN>" "http://pan.example.com/api.php?action=file_info&
 ## 9. 运维备注
 
 - 日志：`/var/log/nginx/pan_access.log`、`temp/logs/`
-- 定时任务（可选）：`php cron.php`（过期清理等，按需）
-- 备份：`pan` 数据库 + `file/` 目录
+- 备份：`pan` 数据库 + 服务器侧 `file/` 物理文件目录
 - 在线升级需保留 `/install/`；生产建议 nginx 里 deny 掉 install 目录（见 nginx 配置注释）
 - 物理清理：admin 后台删除文件；`pre_file` 按 hash 去重共享，最后一个引用删除才删物理文件
