@@ -107,3 +107,5 @@ PAN_API_TIMEOUT=60
 ## 5. 部署要点
 
 见 `deploy/DEPLOY.md` 与 `deploy/nginx-pan.conf`（nginx + php-fpm 虚拟主机，PATH_INFO 外链）。
+
+> 路由说明：Pan 侧已将所有请求重定向到 `index.php`（前置控制器），由它按原始路径分发到 `api.php` / `down.php`，URL 形式不变（`/api.php?action=`、`/down.php/{hash}.{ext}`）。对调用方透明。
